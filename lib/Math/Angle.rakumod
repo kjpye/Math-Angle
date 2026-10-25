@@ -31,9 +31,14 @@ my \rad2hour = Rat.new(12 × 21208174623389167, 66627445592888887);
 #| The angle. This is stored in radians, but that is transparent to the user.
 has $!angle is built;
 
+enum Math::Angle::Range is export (
+    SYMMETRIC => 0,
+    POSITIVE  => 1,
+);
 
 submethod TWEAK( :$rad, :$grad, :$turn, :$deg is copy, :$hour is copy,
                  :$min is copy, :$sec is copy,
+                 :$normalize = False, :$range = SYMMETRIC,
 ) {
     if $!angle.defined
         or ( grep(*.defined, $rad, $deg, $hour, $grad, $turn) ≠ 1
@@ -58,6 +63,9 @@ submethod TWEAK( :$rad, :$grad, :$turn, :$deg is copy, :$hour is copy,
     # orig API assumes arcminutes here, not minutes of time
     else {
         $!angle = $min  × deg2rad;
+    }
+    if $normalize {
+        $!angle = normalize($!angle, :$range);
     }
 }
 
@@ -273,19 +281,19 @@ method hm(:$hrsym     = 'ʰ',
   between the degrees and minutes, and between the minutes and seconds.
 »»
 
-
-enum Math::Angle::Range is export (
-    SYMMETRIC => 0,
-    POSITIVE  => 1,
-);
+our sub normalize($angle is copy, :$range = SYMMETRIC --> Real) {
+    $angle %= τ;
+    $angle -= τ if $range == SYMMETRIC and $angle >= π;
+    $angle;
+}
 
 #| Normalize the C<Angle> object in place (does not create a new object).
 method normalize(:$range = SYMMETRIC) {
-    my $newangle = $!angle;
-    $newangle += π if $range == SYMMETRIC;
-    $newangle %= τ;
-    $newangle -= π if $range == SYMMETRIC;
-    $!angle = $newangle;
+#    my $newangle = $!angle;
+#    $newangle += π if $range == SYMMETRIC;
+#    $newangle %= τ;
+#    $newangle -= π if $range == SYMMETRIC;
+    $!angle = normalize($!angle, :$range);
 }
 
 method Numeric() { $!angle }
