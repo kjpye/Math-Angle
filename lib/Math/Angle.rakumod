@@ -42,10 +42,8 @@ submethod TWEAK( :$rad, :$grad, :$turn, :$deg is copy, :$hour is copy,
         fail 'Must specify exactly one of rad, deg, grad, hour, or turn';
     }
     $sec /= 60 with $sec;
-#    with $min {
-        $min += $sec // 0;
-        $min /= 60;
-#    }
+    $min += $sec // 0;
+    $min /= 60;
     with   $rad  { $!angle = $rad }
     orwith $grad { $!angle = $grad × grad2rad }
     orwith $turn { $!angle = $turn × turn2rad }
@@ -382,7 +380,7 @@ multi infix:<÷>(Math::Angle $a, Math::Angle $b) is export {
 #|««
   Force a failure when trying to divide a number by an angle.
 
-  This is necessary, because otherwise and angle is Cool, and will
+  This is necessary, because otherwise an angle is Cool, and will
   be coerced to a number, and the operation will succeed.
 »»
 multi infix:</>(Real $a, Math::Angle $b) is export {
