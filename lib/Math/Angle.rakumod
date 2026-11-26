@@ -2,7 +2,7 @@
 
 unit class Math::Angle is Cool;
 
-# use Grammar::Tracer;
+use Grammar::Tracer;
 
 # The following definitions use the approximation
 # π ≅ 66627445592888887/21208174623389167
@@ -281,7 +281,7 @@ method hm(:$hrsym     = 'ʰ',
   between the degrees and minutes, and between the minutes and seconds.
 »»
 
-our sub normalize($angle is copy, :$range = SYMMETRIC --> Real) {
+our sub normalize($angle is copy, :$range = SYMMETRIC --> Real) is export {
     $angle %= τ;
     $angle -= τ if $range == SYMMETRIC and $angle >= π;
     $angle;
@@ -289,10 +289,6 @@ our sub normalize($angle is copy, :$range = SYMMETRIC --> Real) {
 
 #| Normalize the C<Angle> object in place (does not create a new object).
 method normalize(:$range = SYMMETRIC) {
-#    my $newangle = $!angle;
-#    $newangle += π if $range == SYMMETRIC;
-#    $newangle %= τ;
-#    $newangle -= π if $range == SYMMETRIC;
     $!angle = normalize($!angle, :$range);
 }
 
@@ -503,14 +499,14 @@ my @secsyms = <" ″ s S ˢ>;
 »»
 
 grammar Sexagesimal {
-    rule TOP {<leading-sign> <aliq> <min> <sec> <trailing-sign>
-              {
-                  make $<trailing-sign>.made
-                     × $<leading-sign>.made
-                     × ($<aliq>.made + $<min>.made  + $<sec>.made)
-                  ;
-                  }
-             }
+    regex TOP { <leading-sign> <.ws>? <aliq> <.ws>? <min> <.ws>? <sec> <.ws>? <trailing-sign>
+               {
+                   make $<trailing-sign>.made
+                      × $<leading-sign>.made
+                      × ($<aliq>.made + $<min>.made + $<sec>.made)
+                   ;
+               }
+              }
     token aliq {
         |                         {make 0;}
         | (<number>) @degsyms     {make +$0}
@@ -550,21 +546,21 @@ grammar Sexagesimal {
   Return an C<Angle> object initialised with the value given by the argument string.
 »»
 
-our sub from-dms(Str $s) is export {
+our sub from-dms(Str $s, :$normalize = False, :$range = SYMMETRIC) is export {
     fail("from-dms called on HMS string") if $s.contains: @hrsyms.any;
     my $m = Math::Angle::Sexagesimal.parse($s);
     if $m {
-        Math::Angle.new(deg => +$m.made);
+        Math::Angle.new(deg => +$m.made, :$normalize, :$range);
     } else {
         fail("unrecognised angle in string");
     }
 }
 
-our sub from-hms(Str $s) is export {
+our sub from-hms(Str $s, :$normalize = False, :$range = SYMMETRIC) is export {
     fail "from-hms called on DMS string" if $s.contains: @degsyms.any;
     my $m = Math::Angle::Sexagesimal.parse($s);
     if $m {
-        Math::Angle.new(:hour( +$m.made ));
+        Math::Angle.new(:hour( +$m.made), :$normalize, :$range );
     } else {
         fail "unrecognised angle in string";
     }
