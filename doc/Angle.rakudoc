@@ -59,6 +59,8 @@ my Math::Angle $b .= new( :min(30) :sec(30) );
 say $b.dms              # OUTPUT: 0° 30′ 30.0000″
 =end code
 
+See also the functions C<from-dms> and C<from-hms>.
+                                     
 =head2 Accessing the angle value
 
 The angle embedded within a C<Math::Angle> object can be accessed using the five methods C<rad>, C<deg>, C<hour>, C<grad> and C<turn> which convert the internal value to the requested representation
@@ -80,11 +82,13 @@ say (φ1 - φ2).deg;
 say (φ1 + φ2).rad;
 say (φ1 × 2).rad;
 say (4 × φ2).deg;
+say (φ1 ÷ 4).grad;
 say φ1 ÷ φ2;
 =end code
 
-With the exception of division, the results of all those objects will be
-a C<Math::Angle> object. The result of the division is a plain number
+With the exception of division of two angles,
+the results of all those objects will be a C<Math::Angle> object.
+The result of the division of two angles is a plain number
 representing the ratio of the two angles.
 
 =head2 Coercion
@@ -140,9 +144,9 @@ An optional sign C<+> or C<->;
 =item B<degrees>
 An optional decimal number of degrees followed by a degree designator (one of the degree symbol (C<°>) or a letter C<d> of either case);
 =item B<minutes>
-An optional decimal number of minutes followed by a minutes designator (one of a single quote (C<'>), the Unicode character C<U+2032>—C<PRIME>, or the letter C<m> in either case);
+An optional decimal number of minutes followed by a minutes designator (one of a single quote (C<'>), the Unicode character C<U+2032>—C<PRIME>, the Unicode character C<U+1D50>—C<MODIFIER LETTER SMALL M>, or the letter C<m> in either case);
 =item B<seconds>
-An optional decimal number of seconds followed by a seconds designator (one of a double quote C<">), the Unicode character C<U+2033>—C<DOUBLE PRIME>, or the letter C<s> in either case);
+An optional decimal number of seconds followed by a seconds designator (one of a double quote C<">), the Unicode character C<U+2033>—C<DOUBLE PRIME>, the Unicode character C<U+02E2>—C<MODIFIER  LETTER SMALL S>, or the letter C<s> in either case);
 =item B<hemisphere>
 To allow for latitude and longitude to be represented easily, the angle can be followed by one of the letters C<E>, C<W>, C<N> or C<S> in either case. If the letter is C<N> or C<E> then the angle is positive; if it is C<S> or C<W> then the angle is negative. Note that if a sign is also present at the start of the string, then the two indicators are both used. Thus an angle like C<-12°S> will end up being positive.
 
@@ -151,8 +155,6 @@ The various fields may be separated by white space.
 The decimal numbers can be fractional, and contain exponents such as C<12.53e5>.
 
 Note that no sanity checks are made. An angle of "C<-2473.2857° 372974.2746′ 17382.2948e5s W>" is acceptable, and equal to about C<491531.046°>. The values for degrees, minutes and seconds are simply added together with the appropriate scaling and with the appropriate sign calculated from the initial sign and the hemisphere.
-
-If the seconds are designated by the letter C<S> and a hemisphere is also specified, then they must be separated by whitespace.
 
 =head3 from-hms
 
@@ -177,6 +179,26 @@ Note that no sanity checks are made, as with degree-minute-second (see above).
 The values for hours, minutes and seconds are simply added together with the appropriate scaling and with the appropriate sign calculated
 from the initial sign.
 
+=head2 Normalization
+
+Objects created in any way, including as a result of arithmetic functions, are not generally normalized in any way. The angle can be as large (positive or negative) as the code generates. If an angle needs to be restricted in its range to [0, 360°) or [-180°, 180°) then the following techniques may be used.
+
+=head3 C<normalize> function
+
+The function C<Math::Angle::normalize> takes a single argument as an angle in radians, and returns a C<Real> in the range [0, 2π).
+
+An optional named argument C<range> is available which can take the value C<Math::Angle::Range::SYMMETRIC> to specify that the result should be in the range [-π, π) or the value C<Math::Angle::Range::POSITIVE> to specify that the result should be in the range [0, 2π).
+       
+=head3 C<normalize> method
+
+A Math::Angle object has a method c<normalize> which may be used to force an angle to the range [-π, π). An optional named argument C<range> is available. This may be set to the value C<Math::Angle::Range::SYMMETRIC> (the default) or C<Math::Angle::Range::POSITIVE> to specify a range of [0, 2π).
+
+Note that as an artefact of the current implementation this method returns the resultant angle in radians. Use of this is deprecated, and this will be removed in a future version.
+
+=head3 C<normalize> named argument to object creation
+
+The three explicit methods of creating  Math::Angle objects (C<new>, C<from-dms> and C<from-hms>) all allow a named argument C<normalize>. This defaults to C<False> but may be set to <True>. If it is true, the resultant angle will be truncated to the range [-π, π). An additional named argument C<range> may be set to C<Math::Angle::Range::POSITIVE> to force the angle to the range [0, 2π).
+       
 =head2 Alternative representations
 
 Four methods are available to produce string output in useful forms for angles expressed in degrees or hours.
@@ -289,7 +311,7 @@ Kevin Pye <kjpraku@pye.id.au>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright 2022 Kevin Pye
+© Copyright 2022–2026 Kevin Pye
 
 This library is free software; you can redistribute it and/or modify it under the Artistic License 2.0.
 
