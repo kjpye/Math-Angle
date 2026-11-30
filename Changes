@@ -2,6 +2,13 @@ Revision history for Math-Angle
 
 {{$NEXT}}
 
+0.1.2  2026-11-30T15:39:01+11:00
+    - Add option to normalise the angle on object creation
+    - Add normalize subroutine to normalise an angle in radians
+    - Add normalize and range option to from-dms and from-hms
+    - Fix from-dms and from-hms to handle spaces in strings correctly
+    - Update documentation for recent changes
+
 0.1.1  2026-01-18T15:29:01+11:00
     - Fix definition of subtraction of two angles
     - Force number divided by angle to fail

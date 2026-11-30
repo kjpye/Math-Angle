@@ -48,6 +48,8 @@ my Math::Angle $b .= new( :min(30) :sec(30) );
 say $b.dms              # OUTPUT: 0° 30′ 30.0000″
 ```
 
+See also the functions `from-dms` and `from-hms`.
+
 Accessing the angle value
 -------------------------
 
@@ -71,10 +73,11 @@ say (φ1 - φ2).deg;
 say (φ1 + φ2).rad;
 say (φ1 × 2).rad;
 say (4 × φ2).deg;
+say (φ1 ÷ 4).grad;
 say φ1 ÷ φ2;
 ```
 
-With the exception of division, the results of all those objects will be a `Math::Angle` object. The result of the division is a plain number representing the ratio of the two angles.
+With the exception of division of two angles, the results of all those objects will be a `Math::Angle` object. The result of the division of two angles is a plain number representing the ratio of the two angles.
 
 Coercion
 --------
@@ -100,9 +103,9 @@ The string contains:
 
   * **degrees** An optional decimal number of degrees followed by a degree designator (one of the degree symbol (`°`) or a letter `d` of either case);
 
-  * **minutes** An optional decimal number of minutes followed by a minutes designator (one of a single quote (`'`), the Unicode character `U+2032`—`PRIME`, or the letter `m` in either case);
+  * **minutes** An optional decimal number of minutes followed by a minutes designator (one of a single quote (`'`), the Unicode character `U+2032`—`PRIME`, the Unicode character `U+1D50`—`MODIFIER LETTER SMALL M`, or the letter `m` in either case);
 
-  * **seconds** An optional decimal number of seconds followed by a seconds designator (one of a double quote `"`), the Unicode character `U+2033`—`DOUBLE PRIME`, or the letter `s` in either case);
+  * **seconds** An optional decimal number of seconds followed by a seconds designator (one of a double quote `"`), the Unicode character `U+2033`—`DOUBLE PRIME`, the Unicode character `U+02E2`—`MODIFIER  LETTER SMALL S`, or the letter `s` in either case);
 
   * **hemisphere** To allow for latitude and longitude to be represented easily, the angle can be followed by one of the letters `E`, `W`, `N` or `S` in either case. If the letter is `N` or `E` then the angle is positive; if it is `S` or `W` then the angle is negative. Note that if a sign is also present at the start of the string, then the two indicators are both used. Thus an angle like `-12°S` will end up being positive.
 
@@ -111,8 +114,6 @@ The various fields may be separated by white space.
 The decimal numbers can be fractional, and contain exponents such as `12.53e5`.
 
 Note that no sanity checks are made. An angle of "`-2473.2857° 372974.2746′ 17382.2948e5s W`" is acceptable, and equal to about `491531.046°`. The values for degrees, minutes and seconds are simply added together with the appropriate scaling and with the appropriate sign calculated from the initial sign and the hemisphere.
-
-If the seconds are designated by the letter `S` and a hemisphere is also specified, then they must be separated by whitespace.
 
 ### from-hms
 
@@ -133,6 +134,27 @@ The various fields may be separated by white space.
 The decimal numbers can be fractional, and contain exponents such as `12.53e5`.
 
 Note that no sanity checks are made, as with degree-minute-second (see above). The values for hours, minutes and seconds are simply added together with the appropriate scaling and with the appropriate sign calculated from the initial sign.
+
+Normalization
+-------------
+
+Objects created in any way, including as a result of arithmetic functions, are not generally normalized in any way. The angle can be as large (positive or negative) as the code generates. If an angle needs to be restricted in its range to [0, 360°) or [-180°, 180°) then the following techniques may be used.
+
+### `normalize` function
+
+The function `Math::Angle::normalize` takes a single argument as an angle in radians, and returns a `Real` in the range [0, 2π).
+
+An optional named argument `range` is available which can take the value `Math::Angle::Range::SYMMETRIC` to specify that the result should be in the range [-π, π) or the value `Math::Angle::Range::POSITIVE` to specify that the result should be in the range [0, 2π).
+
+### `normalize` method
+
+A Math::Angle object has a method c<normalize> which may be used to force an angle to the range [-π, π). An optional named argument `range` is available. This may be set to the value `Math::Angle::Range::SYMMETRIC` (the default) or `Math::Angle::Range::POSITIVE` to specify a range of [0, 2π).
+
+Note that as an artefact of the current implementation this method returns the resultant angle in radians. Use of this is deprecated, and this will be removed in a future version.
+
+### `normalize` named argument to object creation
+
+The three explicit methods of creating Math::Angle objects (`new`, `from-dms` and `from-hms`) all allow a named argument `normalize`. This defaults to `False` but may be set to <True>. If it is true, the resultant angle will be truncated to the range [-π, π). An additional named argument `range` may be set to `Math::Angle::Range::POSITIVE` to force the angle to the range [0, 2π).
 
 Alternative representations
 ---------------------------
@@ -244,7 +266,7 @@ Kevin Pye <kjpraku@pye.id.au>
 COPYRIGHT AND LICENSE
 =====================
 
-Copyright 2022 Kevin Pye
+© Copyright 2022–2026 Kevin Pye
 
 This library is free software; you can redistribute it and/or modify it under the Artistic License 2.0.
 

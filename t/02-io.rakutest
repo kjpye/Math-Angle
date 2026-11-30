@@ -1,17 +1,19 @@
 use Test;
 use Math::Angle;
 
-plan 27;
+plan 29;
 
 my Math::Angle $pi7ths .= new: :rad(π/7);
 
 is-deeply from-dms('45°'), Math::Angle.new(:45deg), 'new from degree string';
 is-approx from-dms("25° 42m 51.42857S N").rad, $pi7ths.rad, 'from-dms';
+is-approx from-dms("25°42m51.42857SN").rad, $pi7ths.rad, 'from-dms no spaces';
 is-approx from-dms("25° 42′ 51.42857″ N").rad, $pi7ths.rad, 'from-dms';
 is-approx from-dms("25° 42′ 51.42857″ S").rad, -$pi7ths.rad, 'from-dms';
 is-approx from-dms("25° 42′ 51.42857″ E").rad, $pi7ths.rad, 'from-dms';
 is-approx from-dms("25° 42′ 51.42857″ W").rad, -$pi7ths.rad, 'from-dms';
 is-approx from-dms("1e5s").deg, 100000/3600, 'exponential form input';
+is-approx from-dms("1e6s", :normalize, range => POSITIVE).deg, 277.777777777777, 'exponential form input, normalized';
 is-approx from-dms(".5°").deg, 0.5, 'numbers with decimals only';
 
 my Math::Angle $r1 .= new: :1rad;
