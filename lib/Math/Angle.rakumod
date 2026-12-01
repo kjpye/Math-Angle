@@ -2,8 +2,6 @@
 
 unit class Math::Angle is Cool;
 
-use Grammar::Tracer;
-
 # The following definitions use the approximation
 # π ≅ 66627445592888887/21208174623389167
 # which is the best rational approximation to π such that
